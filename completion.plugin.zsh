@@ -8,23 +8,6 @@
 #
 # Long description TBD.
 #
-# ### State Variables
-#
-# * **PLUGIN**: Plugin-defined global associative array with the following keys:
-#   * **_PATH**: The path to the plugin's sourced file.
-#   * **_NAME**: The name of the plugin.
-#   * **_CONTEXT**: The plugin's state context path.
-#
-
-############################################################################
-# @section Setup
-# @description Standard path and variable setup.
-#
-
-typeset -A PLUGIN
-PLUGIN[_PATH]="$(@zplugins_normalize_zero "$0")"
-PLUGIN[_NAME]="${${PLUGIN[_PATH]:t}%%.*}"
-PLUGIN[_CONTEXT]="$(@zplugins_plugin_context ${PLUGIN[_NAME]})"
 
 ############################################################################
 # @section Lifecycle
@@ -41,7 +24,6 @@ PLUGIN[_CONTEXT]="$(@zplugins_plugin_context ${PLUGIN[_NAME]})"
 #
 completion_plugin_init() {
     builtin emulate -L zsh
-    builtin setopt extended_glob warn_create_global typeset_silent no_short_loops rc_quotes no_auto_pushd
 
     export skip_global_compinit=1
 
@@ -90,7 +72,7 @@ completion_plugin_init() {
 # @arg $2 path The path to add.
 #
 @completion_add_dir() {
-    @zplugin_add_to_fpath "${1}" "${2}"
+    @zplugins_add_to_fpath "${1}" "${2}"
 }
 @zplugins_remember_fn completion @completion_add_dir
 
@@ -101,7 +83,7 @@ completion_plugin_init() {
 # @arg $2 path The path to remove.
 #
 @completion_remove_dir() {
-    @zplugin_remove_from_fpath "${1}" "${2}"
+    @zplugins_remove_from_fpath "${1}" "${2}"
 }
 @zplugins_remember_fn completion @completion_remove_dir
 

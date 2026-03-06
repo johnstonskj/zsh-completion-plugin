@@ -6,13 +6,6 @@ Zsh plugin to setup Zsh completion.
 
 Long description TBD.
 
-### State Variables
-
-* **PLUGIN**: Plugin-defined global associative array with the following keys:
-  * **_PATH**: The path to the plugin's sourced file.
-  * **_NAME**: The name of the plugin.
-  * **_CONTEXT**: The plugin's state context path.
-
 ## Index
 
 * [completion_plugin_init](#completionplugininit)
