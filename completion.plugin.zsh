@@ -1,30 +1,15 @@
 # -*- mode: sh; eval: (sh-set-shell "zsh") -*-
 #
 # @name: completion
-# @brief: Zsh plugin to setup Zsh completion.
+# @brief: Setup Zsh core completion.
 # @repository: https://github.com/johnstonskj/zsh-completion-plugin
+# @version: 0.1.1
+# @license: MIT AND Apache-2.0
 #
 # @description
 #
 # Long description TBD.
 #
-# ### State Variables
-#
-# * **PLUGIN**: Plugin-defined global associative array with the following keys:
-#   * **_PATH**: The path to the plugin's sourced file.
-#   * **_NAME**: The name of the plugin.
-#   * **_CONTEXT**: The plugin's state context path.
-#
-
-############################################################################
-# @section Setup
-# @description Standard path and variable setup.
-#
-
-typeset -A PLUGIN
-PLUGIN[_PATH]="$(@zplugins_normalize_zero "$0")"
-PLUGIN[_NAME]="${${PLUGIN[_PATH]:t}%%.*}"
-PLUGIN[_CONTEXT]="$(@zplugins_plugin_context ${PLUGIN[_NAME]})"
 
 ############################################################################
 # @section Lifecycle
