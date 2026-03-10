@@ -1,8 +1,10 @@
 # -*- mode: sh; eval: (sh-set-shell "zsh") -*-
 #
-# @name completion
-# @brief Zsh plugin to setup Zsh completion.
-# @repository https://github.com/johnstonskj/zsh-completion-plugin
+# @name: completion
+# @brief: Setup Zsh core completion.
+# @repository: https://github.com/johnstonskj/zsh-completion-plugin
+# @version: 0.1.1
+# @license: MIT AND Apache-2.0
 #
 # @description
 #
