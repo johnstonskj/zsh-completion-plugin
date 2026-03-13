@@ -27,7 +27,7 @@
 completion_plugin_init() {
     builtin emulate -L zsh
 
-    export skip_global_compinit=1
+    typeset -g skip_global_compinit=1
 
     setopt COMPLETE_IN_WORD     # Complete from both ends of a word.
     setopt ALWAYS_TO_END        # Move cursor to the end of a completed word.
@@ -67,6 +67,9 @@ completion_plugin_init() {
 # @description Public functions, aliases, and varibles.
 #
 
+# Builtin Zsh global
+typeset -gA _comps
+
 #
 # @description Add a new directory to `fpath`.
 #
@@ -89,25 +92,63 @@ completion_plugin_init() {
 }
 @zplugins_remember_fn completion @completion_remove_dir
 
+#
+# @description
+#
+# Generate a completion file in the plugin's `functions` directory where `$1` is the name of
+# the plugin, the name of the command, and generator.
+#
+# @example
+#    @completion_generate_local_file_from starship completion zsh
+#
+# @arg $1 string The name of the plugin, which is the name of the command, and name of the generator.
+# @arg $2 list The arguments used when calling `$1` as a generator.
+#
+# @see @completion_generate_local_file
+#
+@completion_generate_local_file_from() {
+    local name="${1}"
+    shift 1
+    local -a command_args=( $@ )
+
+    @completion_generate_local_file "${name}" "${name}" "${name}" ${command_args[@]}
+}
+
+#
+# @description
+#
+# Generate a completion file in the plugin's `functions` directory for the command named
+# `$2`, using the command and arguments in `$3`.
+#
+# @example
+#    @completion_generate_local_file \
+#        starship \ # plugin name
+#        starship \ # command name
+#        starship completion zsh # command to generate completions
+#
 # @arg $1 string The plugin's name.
-# @arg $2 path The plugin's source path.
-# @arg $3 string The command to run to generate the completion file.
-# @arg $4 string The name of the fun
+# @arg $2 string The name of the command for which completions are generated.
+# @arg $3 list The command, and arguments, used to generate completions.
+#
+# @see @completion_generate_local_file_from
 # 
 @completion_generate_local_file() {
     local plugin_name="${1}"
-    local plugin_path="${2}"
-    local command_name="${3}"
-    shift 3
-    local -a command_args=( $@ )
+    local command_name="${2}"
+    shift 2
+    local -a command_and_args=( $@ )
 
-    local function_path="${plugin_path:h}/functions"
+    local function_path="$(@zplugins_plugin_dir ${plugin_name})/functions"
     if [[ ! -d "${function_path}" ]]; then
         mkdir -p "${function_path}" > /dev/null 2>&1
     fi
-    local completion_file="${function_path}/_${command_name}"
-    ${command_name} ${command_args[@]} > "${completion_file}"
-    autoload -Uz "${completion_file}"
-    @zplugins_remember_fn ${plugin_name} "${completion_file:t}"
+    local completion_name="_${command_name}"
+    local completion_file="${function_path}/${completion_name}"
+    ${command_and_args[@]} > "${completion_file}"
+
+    autoload -Uz "${completion_name}"
+    compdef ${completion_name} ${command_name}
+
+    @zplugins_remember_fn ${plugin_name} "${completion_name}"
 }
 @zplugins_remember_fn completion @completion_generate_local_file
