@@ -11,10 +11,9 @@
 # Long description TBD.
 #
 
-############################################################################
-# @section Lifecycle
-# @description Plugin lifecycle functions.
-#
+
+typeset -g skip_global_compinit
+typeset -gA _comps
 
 #
 # @description 
@@ -62,24 +61,16 @@ completion_plugin_init() {
     autoload -Uz colors && colors
 }
 
-############################################################################
-# @section Public
-# @description Public functions, aliases, and varibles.
-#
-
-# Builtin Zsh global
-typeset -gA _comps
-
 #
 # @description Add a new directory to `fpath`.
 #
 # @arg $1 string The name of a plugin which will remember this path.
 # @arg $2 path The path to add.
 #
-@completion_add_dir() {
-    @zplugins_add_to_fpath "${1}" "${2}"
+completion_add_dir() {
+    zplugins_add_to_fpath "${1}" "${2}"
 }
-@zplugins_remember_fn completion @completion_add_dir
+zplugins_remember_fn completion completion_add_dir
 
 #
 # @description Remove a new directory from `fpath`.
@@ -87,10 +78,10 @@ typeset -gA _comps
 # @arg $1 string The name of a plugin which remembered this path.
 # @arg $2 path The path to remove.
 #
-@completion_remove_dir() {
-    @zplugins_remove_from_fpath "${1}" "${2}"
+completion_remove_dir() {
+    zplugins_remove_from_fpath "${1}" "${2}"
 }
-@zplugins_remember_fn completion @completion_remove_dir
+zplugins_remember_fn completion completion_remove_dir
 
 #
 # @description
@@ -99,19 +90,19 @@ typeset -gA _comps
 # the plugin, the name of the command, and generator.
 #
 # @example
-#    @completion_generate_local_file_from starship completion zsh
+#    completion_generate_local_file_from starship completion zsh
 #
 # @arg $1 string The name of the plugin, which is the name of the command, and name of the generator.
 # @arg $2 list The arguments used when calling `$1` as a generator.
 #
 # @see @completion_generate_local_file
 #
-@completion_generate_local_file_from() {
+completion_generate_local_file_from() {
     local name="${1}"
     shift 1
     local -a command_args=( $@ )
 
-    @completion_generate_local_file "${name}" "${name}" "${name}" ${command_args[@]}
+    completion_generate_local_file "${name}" "${name}" "${name}" ${command_args[@]}
 }
 
 #
@@ -121,7 +112,7 @@ typeset -gA _comps
 # `$2`, using the command and arguments in `$3`.
 #
 # @example
-#    @completion_generate_local_file \
+#    completion_generate_local_file \
 #        starship \ # plugin name
 #        starship \ # command name
 #        starship completion zsh # command to generate completions
@@ -130,15 +121,15 @@ typeset -gA _comps
 # @arg $2 string The name of the command for which completions are generated.
 # @arg $3 list The command, and arguments, used to generate completions.
 #
-# @see @completion_generate_local_file_from
+# @see completion_generate_local_file_from
 # 
-@completion_generate_local_file() {
+completion_generate_local_file() {
     local plugin_name="${1}"
     local command_name="${2}"
     shift 2
     local -a command_and_args=( $@ )
 
-    local function_path="$(@zplugins_plugin_dir ${plugin_name})/functions"
+    local function_path="$(zplugins_plugin_dir ${plugin_name})/functions"
     if [[ ! -d "${function_path}" ]]; then
         mkdir -p "${function_path}" > /dev/null 2>&1
     fi
@@ -149,6 +140,6 @@ typeset -gA _comps
     autoload -Uz "${completion_name}"
     compdef ${completion_name} ${command_name}
 
-    @zplugins_remember_fn ${plugin_name} "${completion_name}"
+    zplugins_remember_fn ${plugin_name} "${completion_name}"
 }
-@zplugins_remember_fn completion @completion_generate_local_file
+zplugins_remember_fn completion completion_generate_local_file
