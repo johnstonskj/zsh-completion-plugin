@@ -1,7 +1,7 @@
 # -*- mode: sh; eval: (sh-set-shell "zsh") -*-
 #
 # @name: completion
-# @brief: Setup Zsh core completion.
+# @brief: Configure Zsh core completion, including ensuring completion directories exist and loading builtins.
 # @repository: https://github.com/johnstonskj/zsh-completion-plugin
 # @version: 0.1.1
 # @license: MIT AND Apache-2.0
@@ -11,7 +11,7 @@
 # Long description TBD.
 #
 
-
+typeset -g ZSH_COMPDUMP
 typeset -g skip_global_compinit
 typeset -gA _comps
 
@@ -87,7 +87,7 @@ zplugins_remember_fn completion completion_remove_dir
 # @description
 #
 # Generate a completion file in the plugin's `functions` directory where `$1` is the name of
-# the plugin, the name of the command, and generator.
+# the plugin, the name of the command, and the executable generator.
 #
 # @example
 #    completion_generate_local_file_from starship completion zsh
