@@ -11,7 +11,7 @@
 # Long description TBD.
 #
 
-typeset -g ZSH_COMPDUMP
+typeset -g ZSH_COMPDUMP=${ZSH_COMPDUMP:-${ZSH_CACHE_HOME}/zcompdump}
 typeset -g skip_global_compinit
 typeset -gA _comps
 
@@ -38,22 +38,26 @@ completion_plugin_init() {
     unsetopt MENU_COMPLETE      # Do not autoselect the first completion entry.
     unsetopt FLOW_CONTROL       # Disable start/stop characters in shell editor.
 
+
     # Load and initialize the completion system ignoring insecure directories with a
     # cache time of 20 hours, so it should almost always regenerate the first time a
     # shell is opened each day.
     autoload -Uz compinit
 
+    if [[ ! -d ${ZSH_COMPDUMP} ]]; then
+        mkdir -p "${ZSH_COMPDUMP}"
+    fi
     local _comp_path="${ZSH_COMPDUMP}"
 
     # #q expands globs in conditional expressions
     if [[ $_comp_path(#qNmh-20) ]]; then
         # -C (skip function check) implies -i (skip security check).
-        compinit -C -d "$_comp_path"
+        compinit -C -d "${ZSH_COMPDUMP}"
     else
-        mkdir -p "$_comp_path:h"
-        compinit -i -d "$_comp_path"
+        mkdir -p "${ZSH_COMPDUMP:h}"
+        compinit -i -d "${ZSH_COMPDUMP}"
         # Keep $_comp_path younger than cache time even if it isn't regenerated.
-        touch "$_comp_path"
+        touch "${ZSH_COMPDUMP}"
     fi
 
     zmodload zsh/complist
